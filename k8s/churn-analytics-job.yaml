@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: churn-analytics-job
+  labels:
+    app: churn-analytics
+    workload: batch
+    domain: analytics
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+
+  template:
+    metadata:
+      labels:
+        app: churn-analytics
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: churn-analytics
+          image: churn-analytics:latest
+          imagePullPolicy: IfNotPresent
+
+          # Batch execution entrypoint
+          command: ["python"]
+          args: ["-m", "src.analytics.run_pipeline"]
+
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: postgres
+            - name: DB_USER
+              value: postgres
+            - name: DB_PASSWORD
+              value: postgres
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
